@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente Web - Consulta Personas</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; margin-right: 10px; }
+        button:hover { background: #0056b3; }
+        .result { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <h1>Cliente Web - Consulta de Personas</h1>
+    
+    <div>
+        <h2>Consultar Persona por CI</h2>
+        <div class="form-group">
+            <label>CI:</label>
+            <input type="text" id="ciConsulta" placeholder="Ej: 12345678">
+        </div>
+        <button onclick="consultarPersona()">Consultar</button>
+    </div>
+
+    <hr>
+
+    <div>
+        <h2>Crear Nueva Persona</h2>
+        <div class="form-group">
+            <label>CI:</label>
+            <input type="text" id="ci" placeholder="Ej: 99887766">
+        </div>
+        <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" id="nombre" placeholder="Ej: Pedro">
+        </div>
+        <div class="form-group">
+            <label>Apellido:</label>
+            <input type="text" id="apellido" placeholder="Ej: Martínez">
+        </div>
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" placeholder="Ej: pedro@email.com">
+        </div>
+        <div class="form-group">
+            <label>Teléfono:</label>
+            <input type="text" id="telefono" placeholder="Ej: 099999999">
+        </div>
+        <div class="form-group">
+            <label>Dirección:</label>
+            <input type="text" id="direccion" placeholder="Ej: Calle Principal 123">
+        </div>
+        <button onclick="crearPersona()">Crear Persona</button>
+    </div>
+
+    <div id="resultado" class="result" style="display: none;"></div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        async function consultarPersona() {
+            const ci = document.getElementById('ciConsulta').value;
+            const resultado = document.getElementById('resultado');
+
+            if (!ci) {
+                mostrarResultado('Por favor ingrese un CI', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/personas/${ci}`);
+                
+                if (response.ok) {
+                    const persona = await response.json();
+                    mostrarResultado(`
+                        <h3>Persona Encontrada</h3>
+                        <p><strong>CI:</strong> ${persona.ci}</p>
+                        <p><strong>Nombre:</strong> ${persona.nombre} ${persona.apellido}</p>
+                        <p><strong>Email:</strong> ${persona.email}</p>
+                        <p><strong>Teléfono:</strong> ${persona.telefono}</p>
+                        <p><strong>Dirección:</strong> ${persona.direccion}</p>
+                    `, 'success');
+                } else {
+                    mostrarResultado('Persona no encontrada', 'error');
+                }
+            } catch (error) {
+                mostrarResultado(`Error: ${error.message}. Asegúrate de que el API esté corriendo.`, 'error');
+            }
+        }
+
+        async function crearPersona() {
+            const personaDto = {
+                ci: document.getElementById('ci').value,
+                nombre: document.getElementById('nombre').value,
+                apellido: document.getElementById('apellido').value,
+                email: document.getElementById('email').value,
+                telefono: document.getElementById('telefono').value,
+                direccion: document.getElementById('direccion').value
+            };
+
+            if (!personaDto.ci || !personaDto.nombre || !personaDto.apellido) {
+                mostrarResultado('CI, Nombre y Apellido son requeridos', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/personas`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(personaDto)
+                });
+
+                if (response.ok) {
+                    const persona = await response.json();
+                    mostrarResultado(`
+                        <h3>Persona Creada Exitosamente</h3>
+                        <p><strong>ID:</strong> ${persona.id}</p>
+                        <p><strong>CI:</strong> ${persona.ci}</p>
+                        <p><strong>Nombre:</strong> ${persona.nombre} ${persona.apellido}</p>
+                    `, 'success');
+                    limpiarFormulario();
+                } else {
+                    const error = await response.json();
+                    mostrarResultado(`Error: ${error.mensaje}`, 'error');
+                }
+            } catch (error) {
+                mostrarResultado(`Error: ${error.message}. Asegúrate de que el API esté corriendo.`, 'error');
+            }
+        }
+
+        function mostrarResultado(mensaje, tipo) {
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = mensaje;
+            resultado.className = `result ${tipo}`;
+            resultado.style.display = 'block';
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('ci').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('telefono').value = '';
+            document.getElementById('direccion').value = '';
+        }
+    </script>
+</body>
+</html>

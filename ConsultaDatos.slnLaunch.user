@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Nuevo perfil",
+    "Projects": [
+      {
+        "Path": "ConsultaDatos\\ConsultaDatos.csproj",
+        "Action": "Start",
+        "DebugTarget": "ConsultaDatos"
+      },
+      {
+        "Path": "ConsultaDatos.API\\ConsultaDatos.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "ConsultaDatos.API"
+      }
+    ]
+  }
+]
